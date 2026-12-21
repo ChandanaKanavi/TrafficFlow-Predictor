@@ -1,0 +1,19 @@
+{
+    "project": "Traffic Volume Forecasting",
+    "dataset": "PEMS04",
+    "model": "Ridge Regression",
+    "traffic_channel": 0,
+    "sensors": 307,
+    "sampling_interval_minutes": 5,
+    "lookback_minutes": 60,
+    "prediction_horizons": {
+        "15 minutes": 3,
+        "30 minutes": 6,
+        "60 minutes": 12
+    },
+    "traffic_categories": {
+        "Low": "value <= 109",
+        "Medium": "109 < value <= 259",
+        "High": "value > 259"
+    }
+}
