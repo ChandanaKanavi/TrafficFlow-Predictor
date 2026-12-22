@@ -1061,7 +1061,7 @@ def receive_live_traffic():
         return jsonify({
             "error": str(error)
         }), 500
-        @app.route("/api/live-traffic", methods=["GET"])
+@app.route("/api/live-traffic", methods=["GET"])
 def get_live_traffic():
 
     try:
