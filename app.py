@@ -611,6 +611,57 @@ footer strong {
             </div>
         </div>
     </div>
+    <section class="panel" id="liveTraffic">
+
+    <div class="panel-title">
+        <div class="symbol">🚦</div>
+        <div>
+            <h2>Live Traffic Monitoring</h2>
+            <p class="note">
+                Real-time traffic information collected using Google Maps.
+            </p>
+        </div>
+    </div>
+
+    <div class="info-grid">
+
+        <div class="info-item">
+            <span>Route</span>
+            <strong>KC Circle → Unkal Lake</strong>
+        </div>
+
+        <div class="info-item">
+            <span>Current Travel Time</span>
+            <strong id="liveTravelTime">Loading...</strong>
+        </div>
+
+        <div class="info-item">
+            <span>Normal Travel Time</span>
+            <strong id="normalTravelTime">Loading...</strong>
+        </div>
+
+        <div class="info-item">
+            <span>Traffic Delay</span>
+            <strong id="trafficDelay">Loading...</strong>
+        </div>
+
+        <div class="info-item">
+            <span>Distance</span>
+            <strong id="liveDistance">Loading...</strong>
+        </div>
+
+        <div class="info-item">
+            <span>Last Updated</span>
+            <strong id="liveUpdated">Loading...</strong>
+        </div>
+
+    </div>
+
+    <p class="note" id="liveStatus" style="margin-top:18px;">
+        Connecting to live traffic server...
+    </p>
+
+</section>
 
     <section class="panel" id="forecast">
         <div class="panel-title">
@@ -936,6 +987,67 @@ function resetPage() {
         trafficChart = null;
     }
 }
+function formatLiveDuration(value) {
+    const seconds = parseInt(String(value).replace("s", ""), 10);
+
+    if (!Number.isFinite(seconds)) return "Unavailable";
+
+    const minutes = Math.floor(seconds / 60);
+    const remaining = seconds % 60;
+
+    return `${minutes} min ${remaining} sec`;
+}
+
+async function loadLiveTraffic() {
+    const status = document.getElementById("liveStatus");
+
+    try {
+        const response = await fetch("/api/live-traffic");
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to load data");
+        }
+
+        if (!data.readings || data.readings.length === 0) {
+            status.textContent = "No live traffic readings available yet.";
+            return;
+        }
+
+        const latest = data.readings[data.readings.length - 1];
+
+        const travel = parseInt(String(latest.travel_duration).replace("s", ""), 10);
+        const normal = parseInt(String(latest.normal_duration).replace("s", ""), 10);
+
+        const delay = travel - normal;
+
+        document.getElementById("liveTravelTime").textContent =
+            formatLiveDuration(latest.travel_duration);
+
+        document.getElementById("normalTravelTime").textContent =
+            formatLiveDuration(latest.normal_duration);
+
+        document.getElementById("trafficDelay").textContent =
+            delay > 0
+                ? formatLiveDuration(`${delay}s`) + " extra"
+                : formatLiveDuration(`${Math.abs(delay)}s`) + " faster than normal";
+
+        document.getElementById("liveDistance").textContent =
+            (Number(latest.distance_metres) / 1000).toFixed(2) + " km";
+
+        document.getElementById("liveUpdated").textContent =
+            new Date(latest.timestamp).toLocaleString();
+
+        status.textContent =
+            "Live traffic data loaded successfully. Refreshes every 60 seconds.";
+
+    } catch (error) {
+        status.textContent = "Could not load live traffic: " + error.message;
+    }
+}
+
+loadLiveTraffic();
+setInterval(loadLiveTraffic, 60000);
 </script>
 
 </body>
