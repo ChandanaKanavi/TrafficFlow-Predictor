@@ -1061,6 +1061,33 @@ def receive_live_traffic():
         return jsonify({
             "error": str(error)
         }), 500
+        @app.route("/api/live-traffic", methods=["GET"])
+def get_live_traffic():
+
+    try:
+        if not os.path.exists(LIVE_TRAFFIC_FILE):
+            return jsonify({
+                "message": "No live traffic data available yet.",
+                "readings": []
+            }), 200
+
+        with open(
+            LIVE_TRAFFIC_FILE,
+            "r",
+            newline="",
+            encoding="utf-8"
+        ) as file:
+
+            reader = csv.DictReader(file)
+            readings = list(reader)
+
+        return jsonify({
+            "total_readings": len(readings),
+            "readings": readings[-20:]
+        }), 200
+
+    except Exception as error:
+        return jsonify({"error": str(error)}), 500
 
 
 if __name__ == "__main__":
