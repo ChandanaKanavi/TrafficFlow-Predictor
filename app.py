@@ -980,7 +980,87 @@ def predict():
         return jsonify({"predictions": predictions})
 
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"error": str(e)}), 500p2009
+        # ==========================================
+# LIVE TRAFFIC DATA RECEIVING API
+# ==========================================
+
+import csv
+
+LIVE_TRAFFIC_FILE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "live_traffic.csv"
+)
+
+SMARTFLOW_API_TOKEN = os.getenv("SMARTFLOW_API_TOKEN")
+
+
+@app.route("/api/live-traffic", methods=["POST"])
+def receive_live_traffic():
+
+    auth_header = request.headers.get("Authorization", "")
+
+    if not SMARTFLOW_API_TOKEN:
+        return jsonify({
+            "error": "Server API token is not configured."
+        }), 500
+
+    if auth_header != f"Bearer {SMARTFLOW_API_TOKEN}":
+        return jsonify({
+            "error": "Unauthorized access."
+        }), 401
+
+    try:
+        data = request.get_json(silent=True) or {}
+
+        required_fields = [
+            "timestamp",
+            "origin",
+            "destination",
+            "travel_duration",
+            "normal_duration",
+            "distance_metres"
+        ]
+
+        for field in required_fields:
+            if field not in data:
+                return jsonify({
+                    "error": f"Missing field: {field}"
+                }), 400
+
+        file_exists = (
+            os.path.exists(LIVE_TRAFFIC_FILE)
+            and os.path.getsize(LIVE_TRAFFIC_FILE) > 0
+        )
+
+        with open(
+            LIVE_TRAFFIC_FILE,
+            "a",
+            newline="",
+            encoding="utf-8"
+        ) as file:
+
+            writer = csv.DictWriter(
+                file,
+                fieldnames=required_fields
+            )
+
+            if not file_exists:
+                writer.writeheader()
+
+            writer.writerow({
+                field: data[field]
+                for field in required_fields
+            })
+
+        return jsonify({
+            "message": "Live traffic reading received successfully."
+        }), 201
+
+    except Exception as error:
+        return jsonify({
+            "error": str(error)
+        }), 500
 
 
 if __name__ == "__main__":
