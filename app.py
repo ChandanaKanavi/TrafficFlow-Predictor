@@ -980,7 +980,7 @@ def predict():
         return jsonify({"predictions": predictions})
 
     except Exception as e:
-        return jsonify({"error": str(e)}), 500p2009
+        return jsonify({"error": str(e)}), 500
         # ==========================================
 # LIVE TRAFFIC DATA RECEIVING API
 # ==========================================
