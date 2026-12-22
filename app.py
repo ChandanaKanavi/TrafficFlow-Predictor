@@ -1119,6 +1119,29 @@ LIVE_TRAFFIC_FILE = os.path.join(
 )
 
 SMARTFLOW_API_TOKEN = os.getenv("SMARTFLOW_API_TOKEN")
+def get_db_connection():
+    return psycopg2.connect(os.getenv("DATABASE_URL"))
+
+
+def init_database():
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS live_traffic (
+            id SERIAL PRIMARY KEY,
+            timestamp TEXT,
+            origin TEXT,
+            destination TEXT,
+            travel_duration TEXT,
+            normal_duration TEXT,
+            distance_metres TEXT
+        )
+    """)
+
+    connection.commit()
+    cursor.close()
+    connection.close()
 
 
 @app.route("/api/live-traffic", methods=["POST"])
@@ -1154,68 +1177,79 @@ def receive_live_traffic():
                     "error": f"Missing field: {field}"
                 }), 400
 
-        file_exists = (
-            os.path.exists(LIVE_TRAFFIC_FILE)
-            and os.path.getsize(LIVE_TRAFFIC_FILE) > 0
-        )
+        connection = get_db_connection()
+        cursor = connection.cursor()
 
-        with open(
-            LIVE_TRAFFIC_FILE,
-            "a",
-            newline="",
-            encoding="utf-8"
-        ) as file:
-
-            writer = csv.DictWriter(
-                file,
-                fieldnames=required_fields
+        cursor.execute("""
+            INSERT INTO live_traffic (
+                timestamp,
+                origin,
+                destination,
+                travel_duration,
+                normal_duration,
+                distance_metres
             )
+            VALUES (%s, %s, %s, %s, %s, %s)
+        """, tuple(str(data[field]) for field in required_fields))
 
-            if not file_exists:
-                writer.writeheader()
-
-            writer.writerow({
-                field: data[field]
-                for field in required_fields
-            })
+        connection.commit()
+        cursor.close()
+        connection.close()
 
         return jsonify({
-            "message": "Live traffic reading received successfully."
+            "message": "Live traffic reading saved to PostgreSQL successfully."
         }), 201
-
-    except Exception as error:
-        return jsonify({
-            "error": str(error)
-        }), 500
-@app.route("/api/live-traffic", methods=["GET"])
-def get_live_traffic():
-
-    try:
-        if not os.path.exists(LIVE_TRAFFIC_FILE):
-            return jsonify({
-                "message": "No live traffic data available yet.",
-                "readings": []
-            }), 200
-
-        with open(
-            LIVE_TRAFFIC_FILE,
-            "r",
-            newline="",
-            encoding="utf-8"
-        ) as file:
-
-            reader = csv.DictReader(file)
-            readings = list(reader)
-
-        return jsonify({
-            "total_readings": len(readings),
-            "readings": readings[-20:]
-        }), 200
 
     except Exception as error:
         return jsonify({"error": str(error)}), 500
 
 
+@app.route("/api/live-traffic", methods=["GET"])
+def get_live_traffic():
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT
+                timestamp,
+                origin,
+                destination,
+                travel_duration,
+                normal_duration,
+                distance_metres
+            FROM live_traffic
+            ORDER BY id DESC
+            LIMIT 20
+        """)
+
+        rows = cursor.fetchall()
+
+        cursor.close()
+        connection.close()
+
+        readings = [
+            dict(zip([
+                "timestamp",
+                "origin",
+                "destination",
+                "travel_duration",
+                "normal_duration",
+                "distance_metres"
+            ], row))
+            for row in reversed(rows)
+        ]
+
+        return jsonify({
+            "total_readings": len(readings),
+            "readings": readings
+        }), 200
+
+    except Exception as error:
+        return jsonify({"error": str(error)}), 500
+
+init_database()
 if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
