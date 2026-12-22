@@ -654,6 +654,10 @@ footer strong {
             <span>Last Updated</span>
             <strong id="liveUpdated">Loading...</strong>
         </div>
+        <div class="info-item">
+    <span>Route Status</span>
+    <strong id="routeStatus">Loading...</strong>
+</div>
 
     </div>
 
