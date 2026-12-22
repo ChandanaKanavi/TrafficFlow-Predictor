@@ -1028,6 +1028,18 @@ async function loadLiveTraffic() {
         const normal = parseInt(String(latest.normal_duration).replace("s", ""), 10);
 
         const delay = travel - normal;
+        const routeStatus = document.getElementById("routeStatus");
+
+if (delay > 0) {
+    routeStatus.textContent = "Slower than normal";
+    routeStatus.style.color = "#e74c3c";
+} else if (delay < 0) {
+    routeStatus.textContent = "Faster than normal";
+    routeStatus.style.color = "#27ae60";
+} else {
+    routeStatus.textContent = "Normal traffic";
+    routeStatus.style.color = "#3498db";
+}
 
         document.getElementById("liveTravelTime").textContent =
             formatLiveDuration(latest.travel_duration);
