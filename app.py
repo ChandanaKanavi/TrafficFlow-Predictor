@@ -2,6 +2,7 @@
 import os
 import joblib
 import numpy as np
+import psycopg2
 from flask import Flask, request, jsonify, render_template_string
 
 app = Flask(__name__)
