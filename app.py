@@ -658,6 +658,10 @@ footer strong {
     <span>Route Status</span>
     <strong id="routeStatus">Loading...</strong>
 </div>
+        <div class="info-item">
+    <span>Route Status</span>
+    <strong id="routeStatus">Loading...</strong>
+</div>
 
     </div>
 
