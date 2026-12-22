@@ -658,13 +658,6 @@ footer strong {
     <span>Route Status</span>
     <strong id="routeStatus">Loading...</strong>
 </div>
-        <div class="info-item">
-    <span>Route Status</span>
-    <strong id="routeStatus">Loading...</strong>
-</div>
-
-    </div>
-
     <p class="note" id="liveStatus" style="margin-top:18px;">
         Connecting to live traffic server...
     </p>
