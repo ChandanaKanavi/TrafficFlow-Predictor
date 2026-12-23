@@ -659,9 +659,20 @@ footer strong {
     <span>Route Status</span>
     <strong id="routeStatus">Loading...</strong>
 </div>
-    <p class="note" id="liveStatus" style="margin-top:18px;">
-        Connecting to live traffic server...
+   <p class="note" id="liveStatus" style="margin-top:18px;">
+    Connecting to live traffic server...
+</p>
+
+<div style="margin-top:30px;">
+    <h3>Historical Traffic Trends</h3>
+    <p class="note">
+        Travel time changes based on collected traffic readings.
     </p>
+
+    <div style="width:100%; height:350px; margin-top:15px;">
+        <canvas id="trafficHistoryChart"></canvas>
+    </div>
+</div>
 
 </section>
 
