@@ -1069,12 +1069,9 @@ if (delay > 0) {
 
     } catch (error) {
         status.textContent = "Could not load live traffic: " + error.message;
-    }
-}
 
-loadLiveTraffic();
     }
-}
+    }
 
 // Historical Traffic Graph
 let trafficHistoryChart = null;
