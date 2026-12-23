@@ -672,6 +672,9 @@ footer strong {
     <p id="totalReadings" style="font-weight:bold; margin-top:10px;">
     Total Readings: Loading...
 </p>
+<div id="trafficSummary" style="margin-top:10px; font-weight:bold;">
+    Faster: 0 | Slower: 0 | Normal: 0
+</div>
 
     <div style="width:100%; height:350px; margin-top:15px;">
         <canvas id="trafficHistoryChart" style="width:100%; height:100%;"></canvas>
@@ -1103,7 +1106,19 @@ async function loadTrafficHistory() {
         const normalTimes = history.map(item =>
             parseInt(String(item.normal_duration).replace("s", ""), 10) / 60
         );
+        const fasterCount = history.filter(item =>
+    parseInt(item.travel_duration) < parseInt(item.normal_duration)
+).length;
 
+const slowerCount = history.filter(item =>
+    parseInt(item.travel_duration) > parseInt(item.normal_duration)
+).length;
+
+const normalCount = history.length - fasterCount - slowerCount;
+document.getElementById("trafficSummary").textContent =
+    "Faster: " + fasterCount +
+    " | Slower: " + slowerCount +
+    " | Normal: " + normalCount;
         const ctx = document.getElementById("trafficHistoryChart");
 
         if (trafficHistoryChart) {
