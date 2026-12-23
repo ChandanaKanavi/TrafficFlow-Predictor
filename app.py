@@ -669,6 +669,9 @@ footer strong {
     <p class="note">
         Travel time changes based on collected traffic readings.
     </p>
+    <p id="totalReadings" style="font-weight:bold; margin-top:10px;">
+    Total Readings: Loading...
+</p>
 
     <div style="width:100%; height:350px; margin-top:15px;">
         <canvas id="trafficHistoryChart" style="width:100%; height:100%;"></canvas>
