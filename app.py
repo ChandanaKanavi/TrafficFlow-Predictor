@@ -1089,8 +1089,8 @@ async function loadTrafficHistory() {
         }
 
         const history = data.history || [];
-        document.getElementById("totalReadings").textContent =
-        "Total Readings: " + data.total_readings;
+     document.getElementById("totalReadings").textContent =
+    "Total Readings: " + history.length;
 
         const labels = history.map(item =>
             new Date(item.timestamp).toLocaleTimeString()
