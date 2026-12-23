@@ -1248,6 +1248,43 @@ def get_live_traffic():
 
     except Exception as error:
         return jsonify({"error": str(error)}), 500
+        @app.route("/api/live-traffic/history", methods=["GET"])
+def get_live_traffic_history():
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT
+                timestamp,
+                travel_duration,
+                normal_duration
+            FROM live_traffic
+            ORDER BY id ASC
+        """)
+
+        rows = cursor.fetchall()
+
+        cursor.close()
+        connection.close()
+
+        history = [
+            {
+                "timestamp": row[0],
+                "travel_duration": row[1],
+                "normal_duration": row[2]
+            }
+            for row in rows
+        ]
+
+        return jsonify({
+            "total_readings": len(history),
+            "history": history
+        }), 200
+
+    except Exception as error:
+        return jsonify({"error": str(error)}), 500
 
 init_database()
 if __name__ == "__main__":
