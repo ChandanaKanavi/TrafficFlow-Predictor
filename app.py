@@ -552,6 +552,7 @@ footer strong {
     .chart-container { height: 270px; }
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
@@ -1072,6 +1073,92 @@ if (delay > 0) {
 }
 
 loadLiveTraffic();
+    }
+}
+
+// Historical Traffic Graph
+let trafficHistoryChart = null;
+
+async function loadTrafficHistory() {
+    try {
+        const response = await fetch("/api/live-traffic/history");
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to load history");
+        }
+
+        const history = data.history || [];
+
+        const labels = history.map(item =>
+            new Date(item.timestamp).toLocaleTimeString()
+        );
+
+        const travelTimes = history.map(item =>
+            parseInt(String(item.travel_duration).replace("s", ""), 10) / 60
+        );
+
+        const normalTimes = history.map(item =>
+            parseInt(String(item.normal_duration).replace("s", ""), 10) / 60
+        );
+
+        const ctx = document.getElementById("trafficHistoryChart");
+
+        if (trafficHistoryChart) {
+            trafficHistoryChart.destroy();
+        }
+
+        trafficHistoryChart = new Chart(ctx, {
+            type: "line",
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: "Actual Travel Time (minutes)",
+                        data: travelTimes,
+                        borderColor: "#3498db",
+                        backgroundColor: "rgba(52, 152, 219, 0.15)",
+                        tension: 0.3
+                    },
+                    {
+                        label: "Normal Travel Time (minutes)",
+                        data: normalTimes,
+                        borderColor: "#e67e22",
+                        backgroundColor: "rgba(230, 126, 34, 0.15)",
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Collection Time"
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Travel Time (minutes)"
+                        }
+                    }
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error("Historical graph error:", error);
+    }
+}
+
+loadLiveTraffic();
+loadTrafficHistory();
+
+setInterval(loadTrafficHistory, 60000);
 setInterval(loadLiveTraffic, 60000);
 </script>
 
