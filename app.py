@@ -1248,7 +1248,7 @@ def get_live_traffic():
 
     except Exception as error:
         return jsonify({"error": str(error)}), 500
-        @app.route("/api/live-traffic/history", methods=["GET"])
+@app.route("/api/live-traffic/history", methods=["GET"])
 def get_live_traffic_history():
 
     try:
