@@ -671,7 +671,7 @@ footer strong {
     </p>
 
     <div style="width:100%; height:350px; margin-top:15px;">
-        <canvas id="trafficHistoryChart"></canvas>
+        <canvas id="trafficHistoryChart" style="width:100%; height:100%;"></canvas>
     </div>
 </div>
 
